@@ -90,6 +90,8 @@
         #btn-reset { background-color: #c0392b; }
         button:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
 
+        .new-game-area { margin-top: 30px; }
+
         /* The Grid */
         .board-grid {
             display: grid;
@@ -185,10 +187,14 @@
 
     <div class="controls">
         <button id="btn-start" onclick="toggleGame()">Start Game</button>
-        <button id="btn-reset" onclick="resetGame()">New Game</button>
     </div>
 
     <div class="board-grid" id="board"></div>
+
+    <!-- Kept away from Start/Pause so it is not pressed by mistake -->
+    <div class="new-game-area">
+        <button id="btn-reset" onclick="resetGame()">New Game</button>
+    </div>
 
     <div class="instructions">
         <h3>How to Play with Friends:</h3>
