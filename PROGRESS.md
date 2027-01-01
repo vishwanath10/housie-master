@@ -22,6 +22,7 @@ Vercel is connected to the current repo, so **a push to `main` is expected to up
 - Deployed v2 to Vercel. Checked that it opens without a login and matches the commit.
 - Renamed the v2 repo and Vercel project to `housie-master`. Scores are stored per web address, so scores saved at the earlier link do not appear at the new one.
 - Opening Players & Scores now pauses a running game. The host presses Resume Game after closing it.
+- The voice says "Game has auto paused" when Players & Scores pauses a running game.
 
 ## Known issues
 

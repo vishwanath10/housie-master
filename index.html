@@ -584,7 +584,10 @@
         });
 
         function openScores() {
-            if (isRunning) toggleGame(); // pause, so no numbers are called while scores are open
+            if (isRunning) {
+                toggleGame(); // pause, so no numbers are called while scores are open
+                speakNumber("Game has auto paused");
+            }
             document.getElementById('score-message').textContent = '';
             document.getElementById('player-message').textContent = '';
             renderScores();

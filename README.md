@@ -12,7 +12,7 @@ A Housie (Tambola) caller and master board that runs in the browser. It draws th
 - Board of 90 numbers: called numbers turn green, the current number is yellow
 - Works on desktop and phone screens
 - New Game sits below the board, away from Pause, so it is not pressed by mistake
-- Players & Scores panel: add players, tick who won each prize, and keep a leaderboard. Opening it pauses a running game
+- Players & Scores panel: add players, tick who won each prize, and keep a leaderboard. Opening it pauses a running game and says "Game has auto paused"
 
 Refreshing or closing the page ends the current number draw. Players, ticked winners and scores are kept.
 
