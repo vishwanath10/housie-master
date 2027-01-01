@@ -23,6 +23,7 @@ Vercel is connected to the current repo, so **a push to `main` is expected to up
 - Renamed the v2 repo and Vercel project to `housie-master`. Scores are stored per web address, so scores saved at the earlier link do not appear at the new one.
 - Opening Players & Scores now pauses a running game. The host presses Resume Game after closing it.
 - The voice says "Game has auto paused" when Players & Scores pauses a running game.
+- Added the Voice Accent dropdown (Western / Indian), remembered in the browser. Indian uses an en-IN voice, then a Hindi voice, then the device default with a note on screen.
 
 ## Known issues
 

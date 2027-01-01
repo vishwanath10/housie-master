@@ -65,6 +65,8 @@
 
         .setting-group label { font-size: 0.9rem; font-weight: bold; margin-bottom: 5px; }
         input[type=range] { cursor: pointer; }
+        #accent-select { font: inherit; padding: 8px 12px; border: 1px solid #888; border-radius: 5px; background: #fff; cursor: pointer; }
+        #accent-note { max-width: 200px; text-align: center; margin-top: 4px; }
 
         /* Controls */
         .controls {
@@ -295,6 +297,15 @@
             </div>
             <small id="delay-val-display">Current: 5 seconds</small>
         </div>
+
+        <div class="setting-group">
+            <label for="accent-select">Voice Accent</label>
+            <select id="accent-select" onchange="changeAccent(this.value)">
+                <option value="western">Western</option>
+                <option value="indian">Indian</option>
+            </select>
+            <small id="accent-note" role="status"></small>
+        </div>
     </div>
 
     <div id="current-call-display">
@@ -408,12 +419,48 @@
             document.getElementById('delay-val-display').innerText = `Current: ${delayInput} seconds`;
         }
 
+        const ACCENT_KEY = 'housie-accent';
+        let accent = 'western';
+        try {
+            if (localStorage.getItem(ACCENT_KEY) === 'indian') accent = 'indian';
+        } catch (e) { /* storage blocked: use the default */ }
+
+        // Some Android devices report en_IN instead of en-IN
+        const voiceLang = voice => voice.lang.replace('_', '-').toLowerCase();
+
         function loadVoices() {
-            let voices = synth.getVoices();
-            voiceSelect = voices.find(v => v.name.includes("Google US English")) || 
-                          voices.find(v => v.lang.includes('en-US')) || 
-                          voices.find(v => v.lang.includes('en-GB'));
+            const voices = synth.getVoices();
+            if (accent === 'indian') {
+                // A Hindi voice also reads English with an Indian accent (see toWords)
+                voiceSelect = voices.find(v => voiceLang(v) === 'en-in') ||
+                              voices.find(v => voiceLang(v) === 'hi-in');
+            } else {
+                voiceSelect = voices.find(v => v.name.includes("Google US English")) ||
+                              voices.find(v => voiceLang(v) === 'en-us') ||
+                              voices.find(v => voiceLang(v) === 'en-gb') ||
+                              voices.find(v => voiceLang(v).startsWith('en') && voiceLang(v) !== 'en-in');
+            }
+            document.getElementById('accent-select').value = accent;
+            document.getElementById('accent-note').textContent = voices.length && !voiceSelect
+                ? `No ${accent === 'indian' ? 'Indian' : 'Western'} voice found on this device. Using its default voice.` : '';
         }
+
+        function changeAccent(value) {
+            accent = value;
+            try { localStorage.setItem(ACCENT_KEY, accent); } catch (e) { /* works until the page closes */ }
+            loadVoices();
+            // Play a sample, but never talk over a game in progress
+            if (!isRunning) speakNumber("Welcome to Housie");
+        }
+
+        // Hindi voices read digits in Hindi, so give them English words instead
+        function toWords(text) {
+            const ones = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+                'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+            const tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+            return text.replace(/\d+/g, d => d < 20 ? ones[d] : tens[Math.floor(d / 10)] + (d % 10 ? ' ' + ones[d % 10] : ''));
+        }
+
         if (speechSynthesis.onvoiceschanged !== undefined) {
             speechSynthesis.onvoiceschanged = loadVoices;
         }
@@ -531,8 +578,10 @@
         function speakNumber(num) {
             if (synth.speaking) synth.cancel();
             let text = (typeof num === 'string') ? num : getLingo(num);
+            if (voiceSelect && voiceLang(voiceSelect) === 'hi-in') text = toWords(text);
             const utterThis = new SpeechSynthesisUtterance(text);
             if (voiceSelect) utterThis.voice = voiceSelect;
+            utterThis.lang = voiceSelect ? voiceSelect.lang.replace('_', '-') : (accent === 'indian' ? 'en-IN' : 'en-US');
             utterThis.rate = voiceRate; 
             synth.speak(utterThis);
         }

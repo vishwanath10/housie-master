@@ -8,6 +8,7 @@ A Housie (Tambola) caller and master board that runs in the browser. It draws th
 
 - Start, pause and resume the game
 - Spoken calls, with adjustable speaking speed (0.4x–1.2x)
+- Western or Indian voice accent, remembered on each device. The voices come from the device, so they sound different on each one
 - Adjustable delay between numbers (3–12 seconds)
 - Board of 90 numbers: called numbers turn green, the current number is yellow
 - Works on desktop and phone screens
