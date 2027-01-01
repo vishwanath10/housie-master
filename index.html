@@ -148,6 +148,123 @@
             .board-grid { grid-template-columns: repeat(5, 1fr); }
             .settings-panel { flex-direction: column; gap: 10px; }
         }
+
+        /* --- SCORES PANEL --- */
+        #btn-scores { background-color: var(--primary-color); margin-bottom: 15px; }
+
+        #scores-panel {
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            max-height: none;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0 16px 40px;
+            border: none;
+            background: #f4f4f9;
+            color: #333;
+        }
+
+        .scores-inner { max-width: 760px; margin: 0 auto; }
+
+        .scores-header {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            background: #f4f4f9;
+        }
+
+        .scores-header h2 { margin: 0; }
+        #btn-close-scores { background-color: var(--primary-color); }
+
+        .score-card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .score-card h3 { margin: 0 0 10px; color: var(--primary-color); }
+        .score-card p { margin: 0 0 10px; line-height: 1.4; }
+        .score-card input[type=text], .score-card input[type=number] {
+            font: inherit;
+            padding: 10px;
+            border: 1px solid #888;
+            border-radius: 5px;
+            box-sizing: border-box;
+            min-width: 0;
+        }
+        #entry-points { width: 110px; }
+
+        .add-player { display: flex; gap: 8px; margin-bottom: 10px; }
+        .add-player input { flex: 1; }
+        .add-player button { background-color: #2471a3; }
+
+        .player-row, .history-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            border-top: 1px solid #eee;
+            padding: 6px 0;
+        }
+
+        .player-row label {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 44px;
+            cursor: pointer;
+            overflow-wrap: anywhere;
+        }
+
+        .score-card input[type=checkbox] { width: 20px; height: 20px; flex: none; margin: 0; cursor: pointer; }
+
+        .btn-quiet {
+            background: transparent;
+            color: #a93226;
+            border: 1px solid #d9b3ae;
+            padding: 10px 12px;
+            font-size: 0.9rem;
+            flex: none;
+        }
+        .btn-quiet.armed { background: #a93226; color: #fff; }
+
+        .prize { border-top: 1px solid #eee; padding: 12px 0; }
+        .prize-head { display: flex; justify-content: space-between; gap: 10px; font-weight: bold; }
+        .prize-note { font-size: 0.9rem; color: #555; margin-top: 4px; }
+        .winner-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .winner-options label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 44px;
+            box-sizing: border-box;
+            padding: 6px 12px;
+            border: 1px solid #aaa;
+            border-radius: 5px;
+            cursor: pointer;
+            overflow-wrap: anywhere;
+        }
+        .winner-options label.won { background: #1e8449; border-color: #1e8449; color: #fff; }
+
+        #btn-save-game { background-color: #1e8449; width: 100%; margin-top: 6px; }
+        #btn-save-game:disabled { background-color: #bdc3c7; color: #444; }
+        #score-message { min-height: 1.4em; margin: 10px 0 0; font-weight: bold; }
+
+        .score-table { width: 100%; border-collapse: collapse; }
+        .score-table th, .score-table td { padding: 8px 4px; text-align: right; border-top: 1px solid #eee; }
+        .score-table th:nth-child(2), .score-table td:nth-child(2) { text-align: left; overflow-wrap: anywhere; }
+        .score-table td:last-child { font-weight: bold; }
+        .history-row > div { overflow-wrap: anywhere; line-height: 1.5; }
+        .history-row small { color: #555; }
+        #btn-clear-scores { margin-top: 12px; }
     </style>
 </head>
 <body>
@@ -155,6 +272,8 @@
     <header>
         <h1>Housie / Tambola Master</h1>
     </header>
+
+    <button id="btn-scores" type="button" onclick="openScores()">Players &amp; Scores</button>
 
     <div class="settings-panel">
         <div class="setting-group">
@@ -203,8 +322,50 @@
             <li><strong>Managing the Pace:</strong> Use the sliders above to find a speed your group is comfortable with. (Note: 5-6 seconds is usually best for beginners).</li>
             <li><strong>Claims:</strong> If a player completes a pattern (Line, Full House), they must shout <strong>"STOP"</strong>. Immediately click <strong>"Pause Game"</strong> to verify their ticket against the highlighted numbers on this board.</li>
             <li><strong>Winning:</strong> Only numbers already called and highlighted on this board are valid for claims.</li>
+            <li><strong>Scores:</strong> Open <strong>"Players &amp; Scores"</strong> to add names and tick who won each prize. Tied winners share the points. Scores are saved in this browser only.</li>
         </ul>
     </div>
+
+    <dialog id="scores-panel" aria-labelledby="scores-title">
+        <div class="scores-inner">
+            <div class="scores-header">
+                <h2 id="scores-title">Scores</h2>
+                <button id="btn-close-scores" type="button" onclick="closeScores()">Back to board</button>
+            </div>
+
+            <section class="score-card">
+                <h3>Players</h3>
+                <form class="add-player" onsubmit="addPlayer(event)">
+                    <input type="text" id="player-name" maxlength="30" placeholder="Player name" aria-label="Player name" autocomplete="off">
+                    <button type="submit">Add</button>
+                </form>
+                <p id="player-message" role="status"></p>
+                <div id="player-list"></div>
+            </section>
+
+            <section class="score-card">
+                <h3>This game</h3>
+                <p>
+                    <label for="entry-points"><strong>Points per player</strong></label><br>
+                    <input type="number" id="entry-points" min="1" max="100000" step="1" inputmode="numeric" oninput="setEntry(this.value)" onchange="renderScores()">
+                </p>
+                <p id="pool-text"></p>
+                <div id="prize-list"></div>
+                <button id="btn-save-game" type="button" onclick="saveGame()">Save game to scores</button>
+                <p id="score-message" role="status"></p>
+            </section>
+
+            <section class="score-card">
+                <h3>Leaderboard</h3>
+                <div id="leaderboard"></div>
+            </section>
+
+            <section class="score-card">
+                <h3>Saved games</h3>
+                <div id="history-list"></div>
+            </section>
+        </div>
+    </dialog>
 
     <script>
         const TOTAL_NUMBERS = 90;
@@ -324,7 +485,7 @@
             document.getElementById('call-text').innerText = "Waiting...";
             document.querySelectorAll('.number-cell').forEach(cell => cell.className = 'number-cell');
             resetInternalState();
-            updateStatus("Ready for New Game");
+            updateStatus(hasUnsavedWinners() ? "Ready. Last game's winners are not saved yet: open Players & Scores." : "Ready for New Game");
         }
 
         function resetInternalState() {
@@ -379,6 +540,267 @@
             if (num < 10) return `Single number ${num}`;
             const digits = num.toString().split('');
             return `${digits[0]} ${digits[1]}... ${num}`;
+        }
+
+        /* --- SCORES (saved in this browser with localStorage) --- */
+        const SCORE_KEY = 'housie-scores-v1';
+        // Each prize is a percentage of the pool (points per player x players). Total: 100.
+        const PRIZES = [
+            { id: 'jaldi5', name: 'Jaldi 5', share: 15 },
+            { id: 'top', name: 'Top Line', share: 15 },
+            { id: 'middle', name: 'Middle Line', share: 15 },
+            { id: 'bottom', name: 'Bottom Line', share: 15 },
+            { id: 'full', name: 'Full House', share: 40 }
+        ];
+        let scores = loadScores();
+
+        function loadScores() {
+            const fresh = { entry: 10, players: [], winners: {}, games: [] };
+            try {
+                const saved = JSON.parse(localStorage.getItem(SCORE_KEY));
+                if (saved && Array.isArray(saved.players) && Array.isArray(saved.games)) return { ...fresh, ...saved };
+            } catch (e) { /* storage blocked or unreadable: start empty */ }
+            return fresh;
+        }
+
+        function storeScores() {
+            try {
+                localStorage.setItem(SCORE_KEY, JSON.stringify(scores));
+                return true;
+            } catch (e) {
+                document.getElementById('score-message').textContent =
+                    'This browser is not allowing scores to be saved. They will be lost when the page closes.';
+                return false;
+            }
+        }
+
+        // Keep two open tabs in step, so one does not overwrite the other
+        window.addEventListener('storage', e => {
+            if (e.key === SCORE_KEY || e.key === null) {
+                scores = loadScores();
+                renderScores();
+            }
+        });
+
+        function openScores() {
+            document.getElementById('score-message').textContent = '';
+            document.getElementById('player-message').textContent = '';
+            renderScores();
+            document.getElementById('scores-panel').showModal();
+        }
+
+        function closeScores() { document.getElementById('scores-panel').close(); }
+
+        const nameKey = name => name.toLowerCase();
+        const formatPoints = n => String(Math.round(n * 100) / 100);
+        const activePlayers = () => scores.players.filter(p => p.playing);
+        const prizePoints = prize => scores.entry * activePlayers().length * prize.share / 100;
+        const winnersOf = prize => activePlayers().filter(p => (scores.winners[prize.id] || []).includes(nameKey(p.name)));
+        const hasUnsavedWinners = () => PRIZES.some(p => winnersOf(p).length > 0);
+
+        function el(tag, props = {}, ...children) {
+            const node = Object.assign(document.createElement(tag), props);
+            node.append(...children);
+            return node;
+        }
+
+        // First press asks, second press within 4 seconds does it
+        function confirmButton(text, action) {
+            const btn = el('button', { type: 'button', className: 'btn-quiet', textContent: text });
+            btn.onclick = () => {
+                if (btn.classList.contains('armed')) return action();
+                btn.classList.add('armed');
+                btn.textContent = 'Press again to confirm';
+                setTimeout(() => { btn.classList.remove('armed'); btn.textContent = text; }, 4000);
+            };
+            return btn;
+        }
+
+        function addPlayer(event) {
+            event.preventDefault();
+            const input = document.getElementById('player-name');
+            const message = document.getElementById('player-message');
+            const name = input.value.trim().replace(/\s+/g, ' ');
+            message.textContent = '';
+            if (!name) return;
+            if (scores.players.some(p => nameKey(p.name) === nameKey(name))) {
+                message.textContent = `${name} is already in the list.`;
+                return;
+            }
+            scores.players.push({ name, playing: true });
+            input.value = '';
+            storeScores();
+            renderScores();
+            input.focus();
+        }
+
+        function dropWinner(name) {
+            for (const id in scores.winners) scores.winners[id] = scores.winners[id].filter(k => k !== nameKey(name));
+        }
+
+        function setPlaying(player, playing) {
+            player.playing = playing;
+            if (!playing) dropWinner(player.name);
+            storeScores();
+            renderScores();
+        }
+
+        function removePlayer(player) {
+            scores.players = scores.players.filter(p => p !== player);
+            dropWinner(player.name);
+            storeScores();
+            renderScores();
+        }
+
+        function setEntry(value) {
+            const points = Number(value);
+            if (!Number.isInteger(points) || points < 1 || points > 100000) return;
+            scores.entry = points;
+            storeScores();
+            renderPrizes();
+        }
+
+        function setWinner(prize, player, won) {
+            const others = (scores.winners[prize.id] || []).filter(k => k !== nameKey(player.name));
+            scores.winners[prize.id] = won ? [...others, nameKey(player.name)] : others;
+            document.getElementById('score-message').textContent = '';
+            storeScores();
+            renderScores();
+        }
+
+        function saveGame() {
+            if (!hasUnsavedWinners()) return;
+            scores.games.push({
+                date: new Date().toISOString(),
+                entry: scores.entry,
+                players: activePlayers().map(p => p.name),
+                prizes: PRIZES.map(p => ({ name: p.name, points: prizePoints(p), winners: winnersOf(p).map(w => w.name) }))
+            });
+            scores.winners = {};
+            const stored = storeScores();
+            renderScores();
+            if (stored) document.getElementById('score-message').textContent = 'Game saved. Ready for the next game.';
+        }
+
+        function renderScores() {
+            const focusKey = document.activeElement && document.activeElement.dataset.key;
+            document.getElementById('entry-points').value = scores.entry;
+            renderPlayers();
+            renderPrizes();
+            renderLeaderboard();
+            renderHistory();
+            if (focusKey) {
+                const again = [...document.querySelectorAll('#scores-panel [data-key]')].find(n => n.dataset.key === focusKey);
+                if (again) again.focus();
+            }
+        }
+
+        function tickBox(key, checked, onChange) {
+            const box = el('input', { type: 'checkbox', checked });
+            box.dataset.key = key;
+            box.onchange = () => onChange(box.checked);
+            return box;
+        }
+
+        function renderPlayers() {
+            const list = document.getElementById('player-list');
+            if (!scores.players.length) {
+                list.replaceChildren(el('p', { textContent: 'Add the players, then tick who won each prize below.' }));
+                return;
+            }
+            list.replaceChildren(
+                el('p', { textContent: 'Untick anyone who is not playing this game.' }),
+                ...scores.players.map(p => el('div', { className: 'player-row' },
+                    el('label', {}, tickBox('play:' + p.name, p.playing, on => setPlaying(p, on)), p.name),
+                    confirmButton('Remove', () => removePlayer(p))))
+            );
+        }
+
+        function renderPrizes() {
+            const playing = activePlayers();
+            document.getElementById('pool-text').textContent =
+                `${scores.entry} points x ${playing.length} players = ${scores.entry * playing.length} points to win`;
+            document.getElementById('prize-list').replaceChildren(...PRIZES.map(prize => {
+                const winners = winnersOf(prize);
+                const points = prizePoints(prize);
+                let note = 'No winner ticked';
+                if (winners.length === 1) note = `${winners[0].name} gets ${formatPoints(points)}`;
+                if (winners.length > 1) note = `Split ${winners.length} ways: ${formatPoints(points / winners.length)} each`;
+                const options = el('div', { className: 'winner-options' }, ...playing.map(p => {
+                    const won = winners.includes(p);
+                    return el('label', { className: won ? 'won' : '' },
+                        tickBox(`win:${prize.id}:${p.name}`, won, on => setWinner(prize, p, on)), p.name);
+                }));
+                options.setAttribute('role', 'group');
+                options.setAttribute('aria-label', `${prize.name} winners`);
+                return el('div', { className: 'prize' },
+                    el('div', { className: 'prize-head' },
+                        el('span', { textContent: `${prize.name} (${prize.share}%)` }),
+                        el('span', { textContent: `${formatPoints(points)} points` })),
+                    options,
+                    el('div', { className: 'prize-note', textContent: note }));
+            }));
+            document.getElementById('btn-save-game').disabled = !hasUnsavedWinners();
+        }
+
+        function leaderboardRows() {
+            const rows = new Map();
+            const row = name => {
+                if (!rows.has(nameKey(name))) rows.set(nameKey(name), { name, games: 0, prizes: 0, points: 0 });
+                return rows.get(nameKey(name));
+            };
+            scores.players.forEach(p => row(p.name));
+            scores.games.forEach(game => {
+                game.players.forEach(name => row(name).games++);
+                game.prizes.forEach(prize => prize.winners.forEach(name => {
+                    row(name).prizes++;
+                    row(name).points += prize.points / prize.winners.length;
+                }));
+            });
+            return [...rows.values()].sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
+        }
+
+        function renderLeaderboard() {
+            const box = document.getElementById('leaderboard');
+            if (!scores.games.length) {
+                box.replaceChildren(el('p', { textContent: 'Totals appear here after you save a game.' }));
+                return;
+            }
+            const rows = leaderboardRows();
+            const cells = (tag, values) => el('tr', {}, ...values.map(v => el(tag, { textContent: v })));
+            box.replaceChildren(el('table', { className: 'score-table' },
+                el('thead', {}, cells('th', ['#', 'Player', 'Games', 'Prizes', 'Points'])),
+                el('tbody', {}, ...rows.map(r => cells('td', [
+                    1 + rows.filter(o => Number(formatPoints(o.points)) > Number(formatPoints(r.points))).length,
+                    r.name, r.games, r.prizes, formatPoints(r.points)])))));
+        }
+
+        function renderHistory() {
+            const box = document.getElementById('history-list');
+            if (!scores.games.length) {
+                box.replaceChildren(el('p', { textContent: 'No games saved yet.' }));
+                return;
+            }
+            const rows = scores.games.map((game, i) => {
+                const info = el('div', {},
+                    el('strong', { textContent: `Game ${i + 1}` }), ' ',
+                    el('small', { textContent: `${new Date(game.date).toLocaleString()}, ${game.players.length} players, ${game.entry} points each` }));
+                game.prizes.forEach(p => info.append(el('div', {
+                    textContent: `${p.name}: ${p.winners.length ? `${p.winners.join(', ')} (${formatPoints(p.points / p.winners.length)}${p.winners.length > 1 ? ' each' : ''})` : 'no winner'}`
+                })));
+                return el('div', { className: 'history-row' }, info, confirmButton('Delete', () => {
+                    scores.games = scores.games.filter(g => g !== game);
+                    storeScores();
+                    renderScores();
+                }));
+            }).reverse();
+            const clear = confirmButton('Clear all saved games', () => {
+                scores.games = [];
+                storeScores();
+                renderScores();
+            });
+            clear.id = 'btn-clear-scores';
+            box.replaceChildren(...rows, clear);
         }
     </script>
 </body>
