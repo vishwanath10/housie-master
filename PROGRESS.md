@@ -6,10 +6,11 @@ Last updated: 2027-01-01
 
 | Item | Where |
 | --- | --- |
-| Live site | https://housie-master-board-v2.vercel.app |
-| Current repo | https://github.com/vishwanath10/housie-master-board-v2 |
+| Live site | https://housie-master.vercel.app |
+| Earlier live link (still works) | https://housie-master-board-v2.vercel.app |
+| Current repo | https://github.com/vishwanath10/housie-master |
 | Original repo (leave unchanged) | https://github.com/vishwanath10/housie-master-board |
-| Vercel project | `housie-master-board-v2` |
+| Vercel project | `housie-master` |
 
 Vercel is connected to the current repo, so **a push to `main` is expected to update the live site**.
 
@@ -19,6 +20,7 @@ Vercel is connected to the current repo, so **a push to `main` is expected to up
 - Created the v2 repo, so the original stays as it was.
 - Added the Players & Scores panel (published 2027-01-01): player list, points per player, winner ticks for five prizes, leaderboard and saved games. Scoring rules are in `README.md`; the percentages are in `PRIZES` in `index.html`.
 - Deployed v2 to Vercel. Checked that it opens without a login and matches the commit.
+- Renamed the v2 repo and Vercel project to `housie-master`. Scores are stored per web address, so scores saved at the earlier link do not appear at the new one.
 
 ## Known issues
 

@@ -2,7 +2,7 @@
 
 A Housie (Tambola) caller and master board that runs in the browser. It draws the numbers 1–90 in random order, speaks each one aloud, and marks it on the board.
 
-**Play:** https://housie-master-board-v2.vercel.app
+**Play:** https://housie-master.vercel.app
 
 ## Features
 
