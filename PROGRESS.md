@@ -21,6 +21,7 @@ Vercel is connected to the current repo, so **a push to `main` is expected to up
 - Added the Players & Scores panel (published 2027-01-01): player list, points per player, winner ticks for five prizes, leaderboard and saved games. Scoring rules are in `README.md`; the percentages are in `PRIZES` in `index.html`.
 - Deployed v2 to Vercel. Checked that it opens without a login and matches the commit.
 - Renamed the v2 repo and Vercel project to `housie-master`. Scores are stored per web address, so scores saved at the earlier link do not appear at the new one.
+- Opening Players & Scores now pauses a running game. The host presses Resume Game after closing it.
 
 ## Known issues
 

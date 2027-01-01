@@ -322,7 +322,7 @@
             <li><strong>Managing the Pace:</strong> Use the sliders above to find a speed your group is comfortable with. (Note: 5-6 seconds is usually best for beginners).</li>
             <li><strong>Claims:</strong> If a player completes a pattern (Line, Full House), they must shout <strong>"STOP"</strong>. Immediately click <strong>"Pause Game"</strong> to verify their ticket against the highlighted numbers on this board.</li>
             <li><strong>Winning:</strong> Only numbers already called and highlighted on this board are valid for claims.</li>
-            <li><strong>Scores:</strong> Open <strong>"Players &amp; Scores"</strong> to add names and tick who won each prize. Tied winners share the points. Scores are saved in this browser only.</li>
+            <li><strong>Scores:</strong> Open <strong>"Players &amp; Scores"</strong> to add names and tick who won each prize. This pauses the game; press <strong>"Resume Game"</strong> when you are back on the board. Tied winners share the points. Scores are saved in this browser only.</li>
         </ul>
     </div>
 
@@ -521,6 +521,7 @@
         }
 
         function gameOver() {
+            isRunning = false;
             updateStatus("Game Over!");
             document.getElementById('btn-start').innerText = "Finished";
             document.getElementById('btn-start').disabled = true;
@@ -583,6 +584,7 @@
         });
 
         function openScores() {
+            if (isRunning) toggleGame(); // pause, so no numbers are called while scores are open
             document.getElementById('score-message').textContent = '';
             document.getElementById('player-message').textContent = '';
             renderScores();
